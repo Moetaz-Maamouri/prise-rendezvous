@@ -1,0 +1,96 @@
+package tn.medecins.prise_rendezvous.entity;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.annotation.Generated;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "medecin")
+public class Medecin {
+
+    @Column(name = "id", nullable = false)
+    @Generated(value = "org.hibernate.id.GeneratorType")
+    private Long id;
+    @Column(name = "nom", nullable = false)
+    private String nom;
+    @Column(name = "prenom", nullable = false)
+    private String prenom;
+    @Column(name = "matricule", nullable = false)
+    private String matricule;
+    @ManyToMany
+    @JoinTable(
+            name = "medecin_specialite",
+            joinColumns = @JoinColumn(name = "medecin_id"),
+            inverseJoinColumns = @JoinColumn(name = "specialite_id")
+    )
+    private List<Specialite> specialites = new ArrayList<>();
+
+    public Medecin() {
+
+    }
+
+    public Medecin(Long id, String nom, String prenom, String matricule) {
+        this.id = id;
+        this.nom = nom;
+        this.prenom = prenom;
+        this.matricule = matricule;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getNom() {
+        return nom;
+    }
+
+    public void setNom(String nom) {
+        this.nom = nom;
+    }
+
+    public String getPrenom() {
+        return prenom;
+    }
+
+    public void setPrenom(String prenom) {
+        this.prenom = prenom;
+    }
+
+    public String getMatricule() {
+        return matricule;
+    }
+
+    public void setMatricule(String matricule) {
+        this.matricule = matricule;
+    }
+
+    public List<Specialite> getSpecialites() {
+        return specialites;
+    }
+
+    public void setSpecialites(List<Specialite> specialites) {
+        this.specialites = specialites;
+    }
+
+    public void addSpecialite(Specialite specialite) {
+        this.specialites.add(specialite);
+    }
+
+    @Override
+    public String toString() {
+        return "Medecin{id=" + id + ", nom='" + nom + "', prenom='" + prenom
+                + "', matricule='" + matricule + "', specialites=" + specialites + "}";
+    }
+
+}
