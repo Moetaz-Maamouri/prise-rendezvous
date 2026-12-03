@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-PriseRendezvousApplication<prise-rendezvous>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "tn.medecins.prise_rendezvous.PriseRendezvousApplication",
+            "projectName": "prise-rendezvous",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}

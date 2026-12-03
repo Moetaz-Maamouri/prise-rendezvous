@@ -6,15 +6,15 @@ import java.util.List;
 import jakarta.annotation.Generated;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
-
 @Entity
 @Table(name = "medecin")
 public class Medecin {
-
+    @Id
     @Column(name = "id", nullable = false)
     @Generated(value = "org.hibernate.id.GeneratorType")
     private Long id;
@@ -32,7 +32,7 @@ public class Medecin {
     )
     private List<Specialite> specialites = new ArrayList<>();
 
-    public Medecin() {
+    public Medecin(String nom1, String prenom1, String matricule1) {
 
     }
 

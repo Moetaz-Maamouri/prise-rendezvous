@@ -6,46 +6,52 @@ import java.util.Objects;
 
 import org.springframework.stereotype.Service;
 
+import jakarta.transaction.Transactional;
 import tn.medecins.prise_rendezvous.entity.Medecin;
 import tn.medecins.prise_rendezvous.entity.Specialite;
+import tn.medecins.prise_rendezvous.repository.MedecinRepository;
 
 @Service
 public class MedecinService {
-    private final List<Medecin> medecins = new ArrayList<>();
-    private Long prochainId = 1L;
 
+    private final MedecinRepository medecinRepository;
+
+    public MedecinService(
+            MedecinRepository medecinRepository) {
+        this.medecinRepository = medecinRepository;
+    }
+
+    @Transactional
     public Medecin addMedecin(
             String nom,
             String prenom,
             String matricule,
-            String email,
             List<Specialite> specialites) {
-
-        if (specialites.stream().anyMatch(Objects::isNull)) {
+        if (nom == null || nom.isBlank()
+                || prenom == null || prenom.isBlank()
+                || matricule == null || matricule.isBlank()) {
             throw new IllegalArgumentException(
-                    "La liste ne doit pas contenir de spécialité nulle.");
+                    "Les informations du médecin sont obligatoires."
+            );
         }
-        Medecin medecin = new Medecin(
-                prochainId++,
-                nom,
-                prenom,
-                matricule);
-
-        // Associer les spécialités
+        if (specialites == null || specialites.isEmpty()
+                || specialites.stream().anyMatch(Objects::isNull)) {
+            throw new IllegalArgumentException("Un médecin doit avoir au moins une spécialité valide."
+);
+}
+if (medecinRepository.existsByMatricule(matricule)) {
+            throw new IllegalArgumentException(
+                    "Ce matricule existe déjà."
+            );
+        }
+        Medecin medecin= new Medecin(nom, prenom, matricule);
         for (Specialite specialite : specialites) {
             medecin.addSpecialite(specialite);
         }
-        // Enregistrer le médecin
-        medecins.add(medecin);
-        return medecin;
+        return medecinRepository.save(medecin);
     }
 
     public Medecin findMedecinById(Long id) {
-        for (Medecin medecin : medecins) {
-            if (medecin.getId().equals(id)) {
-                return medecin;
-            }
-        }
-        return null;
+        return medecinRepository.findById(id).orElse(null);
     }
 }

@@ -2,23 +2,38 @@ package tn.medecins.prise_rendezvous.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+
 
 
 @Entity
 @Table(name = "specialite")
-
 public class Specialite {
-    @Column (name = "id", nullable = false)
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private Long id;
-    @Column (name = "nom", nullable = false)
-    private String nom; 
-    @Column (name = "description", nullable = true)
+
+    @Column(name = "nom", nullable = false)
+    private String nom;
+
+    @Column(name = "description")
     private String description;
 
+    // Constructeur obligatoire pour JPA
     public Specialite() {
-        
     }
+
+    // Constructeur pour ajouter une spécialité
+    public Specialite(String nom, String description) {
+        this.nom = nom;
+        this.description = description;
+    }
+
     public Specialite(Long id, String nom, String description) {
         this.id = id;
         this.nom = nom;
@@ -49,10 +64,10 @@ public class Specialite {
         this.description = description;
     }
 
-     @Override
+    @Override
     public String toString() {
-        return "Specialite{id=" + id + ", nom='" + nom + "', description='" + description + "'}";
+        return "Specialite{id=" + id +
+               ", nom='" + nom +
+               "', description='" + description + "'}";
     }
-
-    
 }
