@@ -3,9 +3,10 @@ package tn.medecins.prise_rendezvous.entity;
 import java.util.ArrayList;
 import java.util.List;
 
-import jakarta.annotation.Generated;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
@@ -15,14 +16,13 @@ import jakarta.persistence.Table;
 @Table(name = "medecin")
 public class Medecin {
     @Id
-    @Column(name = "id", nullable = false)
-    @Generated(value = "org.hibernate.id.GeneratorType")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @Column(name = "nom", nullable = false)
     private String nom;
     @Column(name = "prenom", nullable = false)
     private String prenom;
-    @Column(name = "matricule", nullable = false)
+    @Column(name = "matricule", nullable = false, unique = true)
     private String matricule;
     @ManyToMany
     @JoinTable(
@@ -32,8 +32,13 @@ public class Medecin {
     )
     private List<Specialite> specialites = new ArrayList<>();
 
-    public Medecin(String nom1, String prenom1, String matricule1) {
+    public Medecin() {
+    }
 
+    public Medecin(String nom, String prenom, String matricule) {
+        this.nom = nom;
+        this.prenom = prenom;
+        this.matricule = matricule;
     }
 
     public Medecin(Long id, String nom, String prenom, String matricule) {

@@ -18,7 +18,7 @@ public class Specialite {
     @Column(name = "id")
     private Long id;
 
-    @Column(name = "nom", nullable = false)
+    @Column(name = "nom", nullable = false, unique = true)
     private String nom;
 
     @Column(name = "description")

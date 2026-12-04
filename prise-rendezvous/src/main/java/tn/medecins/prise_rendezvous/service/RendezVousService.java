@@ -1,53 +1,61 @@
 package tn.medecins.prise_rendezvous.service;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import tn.medecins.prise_rendezvous.entity.Creneau;
 import tn.medecins.prise_rendezvous.entity.Medecin;
 import tn.medecins.prise_rendezvous.entity.RendezVous;
 import tn.medecins.prise_rendezvous.entity.StatusCrenau;
 import tn.medecins.prise_rendezvous.entity.StatutRendezVous;
+import tn.medecins.prise_rendezvous.exception.ConflictException;
+import tn.medecins.prise_rendezvous.exception.ResourceNotFoundException;
+import tn.medecins.prise_rendezvous.repository.CreneauRepository;
+import tn.medecins.prise_rendezvous.repository.MedecinRepository;
+import tn.medecins.prise_rendezvous.repository.RendezVousRepository;
 
 @Service
 public class RendezVousService {
 
-    private final MedecinService medecinService;
-    private final List<RendezVous> rendezVous = new ArrayList<>();
-    private Long prochainId = 1L;
+    private final MedecinRepository medecinRepository;
+    private final CreneauRepository creneauRepository;
+    private final RendezVousRepository rendezVousRepository;
 
-    public RendezVousService(MedecinService medecinService) {
-        this.medecinService = medecinService;
+    public RendezVousService(
+            MedecinRepository medecinRepository,
+            CreneauRepository creneauRepository,
+            RendezVousRepository rendezVousRepository) {
+        this.medecinRepository = medecinRepository;
+        this.creneauRepository = creneauRepository;
+        this.rendezVousRepository = rendezVousRepository;
     }
 
-    public synchronized RendezVous addRendezVous(
-            Long medecinId, Creneau creneau) {
-        Medecin medecin
-                = medecinService.findMedecinById(medecinId);
-        if (medecin == null) {
-            throw new IllegalArgumentException(
-                        "Aucun médecin trouvé avec cet identifiant."
-            );
+    @Transactional
+    public synchronized RendezVous create(Long medecinId, Long creneauId) {
+        Medecin medecin = medecinRepository.findById(medecinId)
+                .orElseThrow(() -> new ResourceNotFoundException("Médecin introuvable."));
+        Creneau creneau = creneauRepository.findById(creneauId)
+                .orElseThrow(() -> new ResourceNotFoundException("Créneau introuvable."));
+        if (!creneau.getMedecin().getId().equals(medecinId)) {
+            throw new ConflictException("Ce créneau n'appartient pas au médecin demandé.");
         }
         if (creneau.getStatus() != StatusCrenau.DISPONIBLE) {
-            throw new IllegalStateException(
-                    "Ce créneau n'est pas disponible."
-            );
+            throw new ConflictException("Ce créneau n'est pas disponible.");
         }
-// Réserver le créneau
         creneau.setStatus(StatusCrenau.RESERVE);
-// Créer le rendez-vous
         RendezVous rdv = new RendezVous(
-                prochainId++,
+                null,
                 LocalDateTime.now(),
                 StatutRendezVous.PLANIFIE,
                 creneau
         );
-// Enregistrer le rendez-vous
-        rendezVous.add(rdv);
-        return rdv;
+        creneauRepository.save(creneau);
+        return rendezVousRepository.save(rdv);
+    }
+
+    @Deprecated
+    public RendezVous addRendezVous(Long medecinId, Creneau creneau) {
+        return create(medecinId, creneau.getId());
     }
 }
